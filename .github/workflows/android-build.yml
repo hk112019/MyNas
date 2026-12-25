@@ -47,7 +47,9 @@ jobs:
           sdk_manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$sdk_manager"
           "$sdk_manager" --version
-          "$sdk_manager" --sdk_root="$ANDROID_HOME" "platforms;android-37" "build-tools;37.0.0"
+          "$sdk_manager" --sdk_root="$ANDROID_HOME" "platforms;android-37.0" "build-tools;37.0.0"
+          # AGP 的 compileSdk=37 查找 platforms/android-37，官方包名安装后目录为 android-37.0。
+          test -d "$ANDROID_HOME/platforms/android-37" || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
 
       - name: 准备正式签名密钥（需在仓库 Secrets 中配置）
         env:
