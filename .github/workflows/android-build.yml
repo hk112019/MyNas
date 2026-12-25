@@ -47,7 +47,35 @@ jobs:
           sdk_manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$sdk_manager"
           "$sdk_manager" --version
-          "$sdk_manager" --sdk_root="$ANDROID_HOME" "platforms;android-37.0" "build-tools;36.0.0"
+          "$sdk_manager" --sdk_root="$ANDROID_HOME" "platforms;android-37" "build-tools;37.0.0"
+
+      - name: 准备正式签名密钥（需在仓库 Secrets 中配置）
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "未配置 ANDROID_KEYSTORE_BASE64，Release 将回退到 debug 签名。"
+            exit 0
+          fi
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          keystore_path="$RUNNER_TEMP/mynas-release.p12"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          chmod 600 "$keystore_path"
+          cat > android/keystore.properties <<EOF
+          storeFile=$keystore_path
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+          chmod 600 android/keystore.properties
+          echo "已配置正式签名密钥，Release 将使用正式签名。"
 
       - name: 运行 Android 单元测试与 Debug 构建
         working-directory: android
@@ -86,10 +114,10 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: 上传 Release 测试包
+      - name: 上传 Release 安装包
         uses: actions/upload-artifact@v7
         with:
-          name: LanStash-Android-release-unsigned
+          name: MyNAS-Android-release
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
