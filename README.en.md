@@ -1,6 +1,14 @@
 <!-- doc-role: entrypoint -->
 <!-- last-reviewed: 2026-12-05 -->
 
+> ## Fork & authorship notice
+>
+> **This repository is a fork / derivative of [yuangy1995/dsm-native-client](https://github.com/yuangy1995/dsm-native-client) (LanStash, Apache-2.0), not the original author's work.**
+> **All changes in this branch were AI-generated (AI-assisted) for personal, non-distributed use.**
+>
+> - The app is renamed "我的 NAS" (My NAS) with the Android package `com.hang.mynas`; the upstream `LICENSE`, `LICENSE-MITNC` and attribution (Copyright 2026 yuangy) are kept intact.
+> - **No sensitive material is included**: no tokens, OAuth credentials, account passwords, signing certificates, keystores, private keys or personal data. CI workflows only reference `${{ secrets.* }}` variable names, never their values; `local.properties`, signing material and build artifacts (including APKs) are excluded by `.gitignore`. Strings like `synthetic-password` in tests are fictional placeholders inherited from upstream.
+
 <div align="center">
   <img src="apple/Apps/DsmMac/Resources/AppIcon.png" alt="LanStash Logo" width="96" height="96" />
   <h1>LanStash</h1>

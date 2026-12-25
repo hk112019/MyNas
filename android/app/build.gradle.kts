@@ -8,15 +8,15 @@ plugins {
 }
 
 android {
-    namespace = "io.github.qwertyuiop1995.dsmnativeclient"
+    namespace = "com.hang.mynas"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.qwertyuiop1995.dsmnativeclient"
+        applicationId = "com.hang.mynas"
         minSdk = 29
         targetSdk = 37
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10014
+        versionName = "1.0.14"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -53,7 +53,6 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
         release {
@@ -96,6 +95,7 @@ dependencies {
     implementation("androidx.compose.material:material")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

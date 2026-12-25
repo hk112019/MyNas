@@ -3,17 +3,17 @@
 
 # Android 原生客户端
 
-Kotlin、Jetpack Compose、Coroutines、OkHttp 与 Android Keystore。包名为 `io.github.qwertyuiop1995.dsmnativeclient`，最低 API 29；Debug 使用 `.debug` 后缀。当前 compile/target API 37，JVM 输出 17，工具版本以[Gradle 配置](app/build.gradle.kts)、[插件](build.gradle.kts)、[Wrapper](gradle/wrapper/gradle-wrapper.properties)和[CI](../.github/workflows/android-build.yml)为准。
+Kotlin、Jetpack Compose、Coroutines、OkHttp 与 Android Keystore。包名为 `com.hang.mynas`，最低 API 29（本分支去掉了 Debug 的 `.debug` 后缀，调试包与正式包使用同一应用 ID）。当前 compile/target API 37，JVM 输出 17，工具版本以[Gradle 配置](app/build.gradle.kts)、[插件](build.gradle.kts)、[Wrapper](gradle/wrapper/gradle-wrapper.properties)和[CI](../.github/workflows/android-build.yml)为准。
 
 功能现状在[五端矩阵](../docs/progress/PLATFORM_MATRIX.md)与[跨端功能基准](../docs/progress/FEATURE_BASELINE_ZH.md)维护，限制与待办见[限制清单](../docs/progress/KNOWN_LIMITATIONS.md)。视觉与配色对齐 macOS 雾白／墨黑体系，开发与交互规范见[Android 开发指南](../docs/development/ANDROID_DEVELOPMENT_GUIDE_ZH.md)与[Android UI 规范](../docs/design/ANDROID_UI_SPEC_ZH.md)。
 
 ## 源码结构与系统边界
 
-源码按“共享底座 + 垂直业务模块”组织，位于 `app/src/main/java/io/github/qwertyuiop1995/dsmnativeclient/`：
+源码按“共享底座 + 垂直业务模块”组织，位于 `app/src/main/java/com/hang/mynas/`：
 
 - `domain/`、`network/`、`storage/`、`localization/`、`ui/theme/`：核心模型、统一 DSM 传输与 TLS 证书钉扎/QuickConnect/局域网访问保护、Keystore 加密配置与身份隔离、双语错误映射及 macOS 同源雾白／墨黑主题。
 - `core/`：通用五态组件库（`designsystem`）、`MutationResult` 与桌面权限白名单（`model`）、多 NAS 会话隔离容器（`session`）与统一任务中心/前台传输服务（`tasks`）。
-- `feature/`：按业务解耦的独立模块——`auth`（登录与证书核对）、`shell`（手机底栏/平板侧栏自适应外壳）、`files`（File Station）、`photos`（Synology Photos）、`chat`（Synology Chat）、`downloads`（Download Station）、`containers`（Container Manager）、`nas`（NAS 系统与存储/套件管理）、`vms`（Virtual Machine Manager）及 `settings`（本机外观与语言设置）。
+- `feature/`：按业务解耦的独立模块——`auth`（登录与证书核对）、`shell`（手机底栏/平板侧栏自适应外壳）、`files`（File Station）、`photos`（Synology Photos）、`chat`（Synology Chat）、`downloads`（Download Station）、`containers`（Container Manager）、`nas`（NAS 系统与存储/套件管理）、`vms`（Virtual Machine Manager）、`dashboard`（首页功能小组件与自定义子页）、`monitor`（NAS 状态监控与首页实时读数小组件）、`backup`（自动备份与双向同步，含 WorkManager 定时任务、内容指纹校验、同步记录与可选删除传播）及 `settings`（本机外观、语言、底栏与 SSH 服务设置）。
 
 每个 NAS/账号保持独立会话、授权、页面与任务归属；后台资格、系统文件边界及未知结果不重放规则见[平台集成](../docs/development/PLATFORM_INTEGRATION.md)。
 

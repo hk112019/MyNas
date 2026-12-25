@@ -1,6 +1,17 @@
 <!-- doc-role: entrypoint -->
 <!-- last-reviewed: 2026-12-05 -->
 
+> ## Fork 与制作声明
+>
+> **本仓库是 [yuangy1995/dsm-native-client](https://github.com/yuangy1995/dsm-native-client)（岚仓 LanStash，Apache-2.0）的 fork / 二次开发分支，并非原作者作品。**
+> **本分支的全部改动由 AI 辅助生成（AI 制作），仅供个人自用与学习，不上架、不分发，也不代表上游项目的官方版本。**
+>
+> - 应用显示名改为「我的 NAS」，Android 包名改为 `com.hang.mynas`，可与原版共存安装。
+> - 原项目 `LICENSE`、`LICENSE-MITNC` 与作者署名（Copyright 2026 yuangy）完整保留；本分支不使用群晖官方商标与 Logo。
+> - **敏感内容说明**：本仓库不含任何 token、OAuth 凭据、账号密码、签名证书、keystore、私钥或个人数据。CI 工作流中只出现 `${{ secrets.* }}` 变量名引用，不含其值；`local.properties`、签名材料、构建产物（含 APK）均由 `.gitignore` 排除。测试用例中出现的 `synthetic-password` 等字符串是上游原有的虚构占位值。
+>
+> **本分支能力变化**：自动备份（本地文件夹或手机图片库 → NAS 目录，单向上传 / 单向下载 / 双向同步，WorkManager 周期巡检 + 仅 Wi-Fi + 内容指纹校验主动跳过已存在文件 + 同步即时记录 + 可选删除传播）、状态监控（按性能 / 网络 / 存储 / 系统信息 / 下载总览分模块，圆环与折线；独立页面 + 首页实时读数小组件）、首页功能小组件（可开关与排序，长按拖动自动补位，卡片尺寸统一）、局域网直连（保留用户填写的协议与端口，自动尝试 HTTPS/HTTP 与 DSM 默认端口；登录页可显式开启「局域网 HTTP 明文」）、SSH 服务开关、Synology Photos 管理能力（删除走后台任务完成确认与原件回读、文件夹新建与重命名）；底栏为首页 / 文件 / 相册 / 下载 / 设置。在线更新检查已停用；证书有效期检测、Surveillance Station 摄像头功能与 Transmission / qBittorrent 下载管理已从本分支移除。
+
 <div align="center">
   <img src="apple/Apps/DsmMac/Resources/AppIcon.png" alt="LanStash Logo" width="96" height="96" />
   <h1>岚仓（LanStash）</h1>

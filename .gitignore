@@ -25,6 +25,17 @@ secrets/
 *.provisionprofile
 *.keystore
 *.jks
+*.crt
+*.cer
+*.der
+*.p8
+*.p7b
+*.mobileconfig
+*.apk
+*.aab
+*.apks
+google-services.json
+GoogleService-Info.plist
 
 # 抓包和原始响应
 *.har
