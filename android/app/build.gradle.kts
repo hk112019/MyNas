@@ -14,8 +14,8 @@ android {
         applicationId = "com.hang.mynas"
         minSdk = 29
         targetSdk = 37
-        versionCode = 10014
-        versionName = "1.0.14"
+        versionCode = 10015
+        versionName = "1.0.15"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
