@@ -79,30 +79,14 @@ jobs:
           chmod 600 android/keystore.properties
           echo "已配置正式签名密钥，Release 将使用正式签名。"
 
-      - name: 运行 Android 单元测试与 Debug 构建
+      - name: 运行单元测试、Debug 与 Release 构建、R8、仪器包和 lint
         working-directory: android
         run: >-
           ./gradlew
           :app:testDebugUnitTest
           :app:assembleDebug
-          -Pkotlin.daemon.jvmargs=-Xmx3g
-          --stacktrace
-          --console=plain
-
-      - name: 运行 Android Release 与 R8 构建
-        working-directory: android
-        run: >-
-          ./gradlew
           :app:assembleRelease
           :app:minifyReleaseWithR8
-          -Pkotlin.daemon.jvmargs=-Xmx3g
-          --stacktrace
-          --console=plain
-
-      - name: 构建 Android 仪器测试包并运行 lint
-        working-directory: android
-        run: >-
-          ./gradlew
           :app:assembleDebugAndroidTest
           :app:lintDebug
           -Pkotlin.daemon.jvmargs=-Xmx3g
@@ -114,6 +98,7 @@ jobs:
         with:
           name: LanStash-Android-debug
           path: android/app/build/outputs/apk/debug/*.apk
+          compression-level: 0
           if-no-files-found: error
 
       - name: 上传 Release 安装包
@@ -121,6 +106,7 @@ jobs:
         with:
           name: MyNAS-Android-release
           path: android/app/build/outputs/apk/release/*.apk
+          compression-level: 0
           if-no-files-found: error
 
       - name: 上传仪器测试包
@@ -128,6 +114,7 @@ jobs:
         with:
           name: LanStash-Android-instrumentation
           path: android/app/build/outputs/apk/androidTest/debug/*.apk
+          compression-level: 0
           if-no-files-found: error
 
       - name: 上传测试与 lint 报告

@@ -8,6 +8,7 @@ import com.hang.mynas.feature.monitor.data.MonitorRepository
 import com.hang.mynas.feature.monitor.data.MonitorSample
 import com.hang.mynas.feature.monitor.data.MonitorSnapshot
 import com.hang.mynas.feature.monitor.data.toSample
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,7 @@ data class MonitorUiState(
 )
 
 class MonitorViewModel(app: Application) : AndroidViewModel(app) {
+    private var attachedWorkspace: ConnectedWorkspace? = null
     private var repository: MonitorRepository? = null
     private var pollJob: Job? = null
     private var loadJob: Job? = null
@@ -33,7 +35,12 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<MonitorUiState> = _state.asStateFlow()
 
     fun attach(workspace: ConnectedWorkspace) {
-        repository = MonitorRepository(workspace)
+        if (attachedWorkspace !== workspace) {
+            stopPolling()
+            attachedWorkspace = workspace
+            _state.value = MonitorUiState()
+            repository = MonitorRepository(workspace)
+        }
         refresh()
         startPolling()
     }
@@ -51,6 +58,8 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     fun stopPolling() {
         pollJob?.cancel()
         pollJob = null
+        loadJob?.cancel()
+        loadJob = null
     }
 
     fun refresh() {
@@ -58,7 +67,14 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         if (loadJob?.isActive == true) return
         _state.update { it.copy(isLoading = !it.hasLoaded) }
         loadJob = viewModelScope.launch {
-            val snapshot = runCatching { repo.load() }.getOrNull()
+            val snapshot = try {
+                repo.load()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            if (!isActive) return@launch
             _state.update { current ->
                 if (snapshot == null) {
                     current.copy(isLoading = false, hasLoaded = true, failed = true)

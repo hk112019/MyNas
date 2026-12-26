@@ -8,6 +8,7 @@ import com.hang.mynas.network.int
 import com.hang.mynas.network.long
 import com.hang.mynas.network.objectValue
 import com.hang.mynas.network.string
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
@@ -63,11 +64,18 @@ class MonitorRepository(private val workspace: ConnectedWorkspace) {
     private val admin = NasAdminRepository(workspace)
     private val downloads = DownloadStationRepository(workspace)
 
-    suspend fun load(): MonitorSnapshot = withContext(Dispatchers.IO) {
-        val overview = runCatching { admin.getOverview() }.getOrNull()
+    /** 保留原有概览和非管理员回退逻辑，首页无需下载站数据。 */
+    suspend fun loadWidget(): MonitorSnapshot = loadOverview(includeDownloads = false)
+
+    suspend fun load(): MonitorSnapshot = loadOverview(includeDownloads = true)
+
+    private suspend fun loadOverview(includeDownloads: Boolean): MonitorSnapshot = withContext(Dispatchers.IO) {
+        val overview = requestOrNull { admin.getOverview() }
         val utilization = if (overview == null) readUtilization() else null
-        val stats = runCatching { downloads.getStats() }.getOrNull()
-        val tasks = runCatching { downloads.listTasks(limit = 100) }.getOrDefault(emptyList())
+        val stats = if (includeDownloads) requestOrNull { downloads.getStats() } else null
+        val tasks = if (includeDownloads) {
+            requestOrNull { downloads.listTasks(limit = 100) } ?: emptyList()
+        } else emptyList()
         val activeTasks = tasks.count { task ->
             task.status.equals("downloading", ignoreCase = true) ||
                 task.status.equals("uploading", ignoreCase = true) ||
@@ -102,10 +110,18 @@ class MonitorRepository(private val workspace: ConnectedWorkspace) {
         )
     }
 
+    private suspend fun <T> requestOrNull(request: suspend () -> T): T? = try {
+        request()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
+
     /** 无管理员权限时，仅靠 SYNO.Core.System.Utilization 也能拿到 CPU / 内存 / 网络。 */
     private suspend fun readUtilization(): UtilizationReading? {
         val cap = workspace.capability("SYNO.Core.System.Utilization") ?: return null
-        val data = runCatching {
+        val data = requestOrNull {
             workspace.api.call(
                 workspace.resolvedProfile,
                 workspace.session,
@@ -114,7 +130,7 @@ class MonitorRepository(private val workspace: ConnectedWorkspace) {
                 preferredVersion = 1,
                 parameters = mapOf("type" to "current", "resource" to "all"),
             )
-        }.getOrNull() ?: return null
+        } ?: return null
         val cpu = data.objectValue("cpu")?.let {
             ((it.int("user_load") ?: 0) + (it.int("system_load") ?: 0) + (it.int("other_load") ?: 0))
                 .coerceIn(0, 100)

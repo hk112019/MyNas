@@ -135,10 +135,14 @@ class BackupSyncEngine(
         val downloadedKeys = mutableListOf<String>()
         val deletedKeys = mutableListOf<String>()
 
+        // 只索引本轮待上传项，重复路径沿用原先首次匹配的语义。
+        val uploadKeys = operations.filter { it.kind == BackupOpKind.UPLOAD }
+            .mapTo(mutableSetOf()) { it.relativePath }
+        val uploads = localEntries.indexRequested(uploadKeys)
         operations.forEach { op ->
             when (op.kind) {
                 BackupOpKind.UPLOAD -> {
-                    val entry = localEntries.firstOrNull { it.relativePath == op.relativePath }
+                    val entry = uploads[op.relativePath]
                     val staged = entry?.let { stage(it) }
                     if (entry == null || staged == null) {
                         failed++
@@ -253,12 +257,13 @@ class BackupSyncEngine(
         }
         if (downloadedKeys.isNotEmpty()) {
             val refreshedEntries = readLocal(task)
+            val downloads = refreshedEntries.indexRequested(downloadedKeys.toSet())
             val refreshed = refreshedEntries.associate { it.relativePath to it.state }
             downloadedKeys.forEach { key ->
                 records[key] = BackupSyncRecord(local = refreshed[key], remote = remote[key])
                 // 下载完成后两端内容一致，把该指纹登记进索引，下一轮即可直接跳过。
                 val fp = remoteFingerprints[key]
-                    ?: refreshedEntries.firstOrNull { it.relativePath == key }
+                    ?: downloads[key]
                         ?.let { fingerprintOf(it.open(), it.state.size) }
                         ?.takeIf { it.isNotBlank() }
                 if (fp != null) index[key] = fp else index.remove(key)
@@ -383,6 +388,16 @@ class BackupSyncEngine(
         } finally {
             file.delete()
         }
+    }
+
+    private fun List<LocalFileEntry>.indexRequested(keys: Set<String>): Map<String, LocalFileEntry> {
+        if (keys.isEmpty()) return emptyMap()
+        val result = HashMap<String, LocalFileEntry>()
+        for (entry in this) {
+            if (entry.relativePath in keys) result.putIfAbsent(entry.relativePath, entry)
+            if (result.size == keys.size) break
+        }
+        return result
     }
 
     /** 本地来源优先级：直接路径 > SAF 目录树 > 手机图片库。 */

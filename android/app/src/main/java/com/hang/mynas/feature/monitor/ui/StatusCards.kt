@@ -39,6 +39,10 @@ import com.hang.mynas.core.designsystem.LanStashCard
 import com.hang.mynas.core.session.ConnectedWorkspace
 import com.hang.mynas.feature.monitor.data.MonitorRepository
 import com.hang.mynas.feature.monitor.data.MonitorSnapshot
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -143,10 +147,19 @@ internal fun MonitorWidgetCard(
 ) {
     val repository = remember(workspace.owner) { MonitorRepository(workspace) }
     var snapshot by remember(workspace.owner) { mutableStateOf(MonitorSnapshot()) }
-    LaunchedEffect(workspace.owner) {
-        while (isActive) {
-            snapshot = runCatching { repository.load() }.getOrNull() ?: MonitorSnapshot()
-            delay(WIDGET_POLL_MS)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(workspace.owner, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (isActive) {
+                snapshot = try {
+                    repository.loadWidget()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    MonitorSnapshot()
+                }
+                delay(WIDGET_POLL_MS)
+            }
         }
     }
     val onlineLabel = stringResource(if (snapshot.online) R.string.monitor_online else R.string.monitor_offline)

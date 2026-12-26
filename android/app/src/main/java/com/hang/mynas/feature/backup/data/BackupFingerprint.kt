@@ -16,24 +16,32 @@ private const val BUFFER_BYTES = 8 * 1024
  * 同一份文件仍得到相同指纹，可用于判定「NAS 上已经有一份」并主动跳过。
  */
 internal fun fingerprintOf(input: InputStream?, size: Long): String {
-    if (input == null || size < 0L) return ""
+    if (input == null) return ""
     return try {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val length = ByteArray(8)
-        repeat(8) { index -> length[index] = (size ushr (8 * index)).toByte() }
-        digest.update(length)
-        val buffer = ByteArray(BUFFER_BYTES)
-        var remaining = minOf(size, FINGERPRINT_SAMPLE_BYTES.toLong())
         input.use { stream ->
+            if (size < 0L) return ""
+            val digest = MessageDigest.getInstance("SHA-256")
+            val length = ByteArray(8)
+            repeat(8) { index -> length[index] = (size ushr (8 * index)).toByte() }
+            digest.update(length)
+            val buffer = ByteArray(BUFFER_BYTES)
+            var remaining = minOf(size, FINGERPRINT_SAMPLE_BYTES.toLong())
             while (remaining > 0) {
                 val count = stream.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
-                if (count < 0) break
+                if (count <= 0) return ""
                 digest.update(buffer, 0, count)
                 remaining -= count
             }
+            val hex = "0123456789abcdef"
+            buildString(64) {
+                for (byte in digest.digest()) {
+                    val value = byte.toInt() and 0xff
+                    append(hex[value ushr 4])
+                    append(hex[value and 15])
+                }
+            }
         }
-        digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
-    } catch (_: Throwable) {
+    } catch (_: Exception) {
         ""
     }
 }

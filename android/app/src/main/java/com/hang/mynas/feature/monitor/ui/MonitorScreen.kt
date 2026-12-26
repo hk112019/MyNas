@@ -24,8 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hang.mynas.R
 import com.hang.mynas.core.designsystem.LanStashCard
@@ -43,8 +42,10 @@ import com.hang.mynas.core.session.ConnectedWorkspace
 fun MonitorScreen(workspace: ConnectedWorkspace) {
     val viewModel: MonitorViewModel = viewModel()
     val state by viewModel.state.collectAsState()
-    LaunchedEffect(workspace.owner) { viewModel.attach(workspace) }
-    DisposableEffect(Unit) { onDispose { viewModel.stopPolling() } }
+    LifecycleStartEffect(workspace.owner) {
+        viewModel.attach(workspace)
+        onStopOrDispose { viewModel.stopPolling() }
+    }
     val snapshot = state.snapshot
     val teal = Color(0xFF00A8B5)
     val pink = Color(0xFFFF4F79)

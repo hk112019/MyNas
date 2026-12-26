@@ -1,5 +1,4 @@
 import java.util.Properties
-import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
@@ -27,7 +26,7 @@ android {
     val keystorePropertiesFile = rootProject.file("keystore.properties")
     val releaseSigningConfig = if (keystorePropertiesFile.exists()) {
         val keystoreProperties = Properties()
-        keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+        keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
         signingConfigs.create("release") {
             storeFile = file(keystoreProperties.getProperty("storeFile"))
             storePassword = keystoreProperties.getProperty("storePassword")
@@ -53,7 +52,8 @@ android {
 
     buildTypes {
         debug {
-            versionNameSuffix = "-debug"
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
         }
         release {
             isMinifyEnabled = true
