@@ -104,11 +104,14 @@ jobs:
           set -euo pipefail
           apk=android/app/build/outputs/apk/release/app-release.apk
           tools="$ANDROID_HOME/build-tools/37.0.0"
-          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
-          grep 'Signer #1 certificate SHA-256 digest:' "$RUNNER_TEMP/cert.txt"
+          test -s android/keystore.properties
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/cert.txt"
           if grep -qi 'CN=Android Debug' "$RUNNER_TEMP/cert.txt"; then exit 1; fi
           "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/package.txt"
-          grep -F "package: name='com.hang.mynas' versionCode='10015' versionName='1.0.15'" "$RUNNER_TEMP/package.txt"
+          head -1 "$RUNNER_TEMP/package.txt"
+          grep -Fq "name='com.hang.mynas'" "$RUNNER_TEMP/package.txt"
+          grep -Fq "versionCode='10015'" "$RUNNER_TEMP/package.txt"
+          grep -Fq "versionName='1.0.15'" "$RUNNER_TEMP/package.txt"
           mv "$apk" "$(dirname "$apk")/MyNAS-1.0.15.apk"
           sha256sum android/app/build/outputs/apk/release/MyNAS-1.0.15.apk
 
