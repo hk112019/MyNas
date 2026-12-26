@@ -3,6 +3,7 @@ package com.hang.mynas.feature.auth
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -214,6 +215,10 @@ fun LoginScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Brush.verticalGradient(
+                    colors = listOf(MaterialTheme.colorScheme.primaryContainer, LanStashTheme.palette.content),
+                    endY = with(androidx.compose.ui.platform.LocalDensity.current) { 320.dp.toPx() },
+                ))
                 .statusBarsPadding()
                 .navigationBarsPadding(),
             contentAlignment = Alignment.TopCenter,

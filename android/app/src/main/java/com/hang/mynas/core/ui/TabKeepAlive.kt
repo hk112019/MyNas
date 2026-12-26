@@ -1,5 +1,10 @@
 package com.hang.mynas.core.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -58,6 +63,14 @@ fun <K : Any> KeepAliveTabHost(
         visitedKeys.forEach { tabKey ->
             key(scopeKey, tabKey) {
                 val isActive = tabKey == activeKey
+                val entrance = remember { Animatable(0f) }
+                LaunchedEffect(isActive) {
+                    if (isActive) {
+                        entrance.animateTo(1f, tween(210, easing = LinearOutSlowInEasing))
+                    } else {
+                        entrance.snapTo(0f)
+                    }
+                }
                 CompositionLocalProvider(LocalTabActive provides isActive) {
                     Box(
                         modifier = Modifier
@@ -66,7 +79,15 @@ fun <K : Any> KeepAliveTabHost(
                                 val placeable = measurable.measure(constraints)
                                 layout(placeable.width, placeable.height) {
                                     if (isActive) {
-                                        placeable.placeRelative(0, 0)
+                                        val progress = entrance.value
+                                        if (progress >= 1f) {
+                                            placeable.placeRelative(0, 0)
+                                        } else {
+                                            placeable.placeRelativeWithLayer(0, 0) {
+                                                alpha = 0.45f + 0.55f * progress
+                                                translationY = (1f - progress) * 10.dp.toPx()
+                                            }
+                                        }
                                     }
                                 }
                             },

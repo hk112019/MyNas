@@ -46,6 +46,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import com.hang.mynas.ui.theme.LanStashTheme
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -186,42 +189,52 @@ fun DashboardScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // 连接状态卡：设备身份与在线状态一目了然
-        LanStashCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    modifier = Modifier.size(44.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Outlined.Dns,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
+        val dark = LanStashTheme.palette.isDark
+        val connectionGradient = Brush.linearGradient(
+            if (dark) listOf(Color(0xFF19346A), Color(0xFF095261))
+            else listOf(Color(0xFF143F9C), Color(0xFF006C79)),
+        )
+        Surface(shape = MaterialTheme.shapes.large, contentColor = Color.White) {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(connectionGradient)
+                    .drawBehind {
+                        val center = Offset(size.width * 0.88f, size.height * 1.12f)
+                        for (ring in 1..4) {
+                            drawCircle(Color.White.copy(alpha = 0.12f), ring * 30.dp.toPx(),
+                                center, style = Stroke(1.dp.toPx()))
+                        }
+                    }.padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.dash_connection_card),
+                        stringResource(R.string.dash_connection_card),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = Color.White.copy(alpha = 0.84f),
                     )
                     Text(
-                        text = workspace.profile.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        workspace.profile.name,
+                        style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text = stringResource(R.string.dash_connected),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp)
+                            .background(Color.Black.copy(alpha = 0.2f), CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Spacer(Modifier.size(7.dp).background(Color(0xFF64F5C2), CircleShape))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.dash_connected), style = MaterialTheme.typography.labelMedium)
+                    }
                 }
-                Surface(shape = CircleShape, color = Color(0xFF1E8E4E), modifier = Modifier.size(10.dp)) {}
+                Spacer(Modifier.width(12.dp))
+                Icon(
+                    Icons.Outlined.Dns, contentDescription = null,
+                    modifier = Modifier.background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(18.dp))
+                        .padding(13.dp).size(32.dp),
+                )
             }
         }
 
@@ -392,7 +405,7 @@ private fun Modifier.dragVisuals(drag: DragSession, index: Int): Modifier = this
     .drawBehind {
         val plan = drag.plan.value
         if (plan.from != -1 && plan.to == index && plan.from != index) {
-            val radius = CornerRadius(14.dp.toPx())
+            val radius = CornerRadius(18.dp.toPx())
             drawRoundRect(color = Color(0xFF00A8FF).copy(alpha = 0.18f), cornerRadius = radius)
             drawRoundRect(color = Color(0xFF00A8FF), cornerRadius = radius, style = Stroke(2.dp.toPx()))
         }
@@ -439,7 +452,7 @@ private fun DashboardWidgetCard(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Surface(shape = CircleShape, color = color.copy(alpha = 0.14f), modifier = Modifier.size(34.dp)) {
+            Surface(shape = RoundedCornerShape(11.dp), color = color.copy(alpha = 0.14f), modifier = Modifier.size(34.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = dashboardWidgetIcon(widget),

@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -239,7 +242,7 @@ fun AdaptiveShellScreen(
                         NavigationRailItem(
                             selected = uiState.selectedSection == section,
                             onClick = { sessionManager.selectSection(section) },
-                            icon = { Icon(sectionIcon(section), contentDescription = sectionTitle(section)) },
+                            icon = { TabIcon(sectionIcon(section), !showModuleLauncher && uiState.selectedSection == section) },
                             label = { Text(sectionTitle(section), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         )
                     }
@@ -308,8 +311,14 @@ fun AdaptiveShellScreen(
                                 containerColor = LanStashTheme.palette.surface,
                                 tonalElevation = 0.dp,
                             ) {
+                                val tabColors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                )
                                 primaryTabs.forEach { section ->
                                     NavigationBarItem(
+                                        colors = tabColors,
                                         selected = !showModuleLauncher && uiState.selectedSection == section,
                                         onClick = {
                                             showModuleLauncher = false
@@ -331,13 +340,15 @@ fun AdaptiveShellScreen(
                                         Icons.Outlined.GridView
                                     }
                                     NavigationBarItem(
+                                        colors = tabColors,
                                         selected = showModuleLauncher || isOverflowActive,
                                         onClick = { showModuleLauncher = !showModuleLauncher },
-                                        icon = { Icon(moreIcon, contentDescription = moreLabel) },
+                                        icon = { TabIcon(moreIcon, showModuleLauncher || isOverflowActive) },
                                         label = { Text(moreLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                     )
                                 }
                                 NavigationBarItem(
+                                    colors = tabColors,
                                     selected = !showModuleLauncher && isSettingsSelected,
                                     onClick = {
                                         showModuleLauncher = false
@@ -351,7 +362,7 @@ fun AdaptiveShellScreen(
                                                 }
                                             },
                                         ) {
-                                            Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.nav_settings))
+                                            TabIcon(Icons.Outlined.Settings, !showModuleLauncher && isSettingsSelected)
                                         }
                                     },
                                     label = { Text(stringResource(R.string.nav_settings), maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -906,6 +917,19 @@ private fun sectionAccentColor(section: WorkspaceSection): Color = when (section
     WorkspaceSection.VMS -> Color(0xFF8B5CF6)
     WorkspaceSection.NAS_ADMIN -> Color(0xFFD9820B)
     WorkspaceSection.SETTINGS -> Color(0xFF64748B)
+}
+
+@Composable
+private fun TabIcon(icon: ImageVector, selected: Boolean) {
+    val scale = animateFloatAsState(
+        targetValue = if (selected) 1.08f else 0.94f,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 520f),
+        label = "tabIcon",
+    )
+    Icon(icon, contentDescription = null, modifier = Modifier.graphicsLayer {
+        scaleX = scale.value
+        scaleY = scale.value
+    })
 }
 
 private fun sectionIcon(section: WorkspaceSection): ImageVector = when (section) {

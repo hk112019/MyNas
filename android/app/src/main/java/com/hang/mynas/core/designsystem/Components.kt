@@ -1,5 +1,12 @@
 package com.hang.mynas.core.designsystem
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,7 +69,6 @@ enum class PageLoadState {
     CONTENT,
 }
 
-/** 对齐 macOS 轻透卡片层次：低透明蓝灰卡片底 + 细腻描边 + 16dp 圆角。 */
 @Composable
 fun LanStashCard(
     modifier: Modifier = Modifier,
@@ -75,15 +81,31 @@ fun LanStashCard(
     val background = if (selected) {
         if (palette.isDark) palette.selection else palette.glassTint.copy(alpha = 0.72f)
     } else {
-        palette.card
+        palette.surface
     }
     val borderColor = if (selected) palette.accent else palette.separator.copy(alpha = 0.65f)
     val borderWidth = if (selected) 1.5.dp else 1.dp
+    val shape = MaterialTheme.shapes.medium
+    val touch = if (onClick == null) Modifier else {
+        val source = remember { MutableInteractionSource() }
+        val pressed = source.collectIsPressedAsState()
+        val scale = animateFloatAsState(
+            targetValue = if (pressed.value) 0.975f else 1f,
+            animationSpec = tween(if (pressed.value) 85 else 170),
+            label = "cardPress",
+        )
+        Modifier.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        }.clip(shape).clickable(
+            interactionSource = source,
+            indication = LocalIndication.current,
+            onClick = onClick,
+        )
+    }
     Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(14.dp),
+        modifier = modifier.then(touch),
+        shape = shape,
         color = background,
         border = BorderStroke(borderWidth, borderColor),
     ) {
@@ -132,7 +154,7 @@ fun LanStashSearchBar(
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         trailingIcon = {
@@ -148,7 +170,8 @@ fun LanStashSearchBar(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = palette.searchField,
+            focusedContainerColor = palette.surface,
+            focusedLeadingIconColor = palette.accent,
             unfocusedContainerColor = palette.searchField,
             focusedBorderColor = palette.accent,
             unfocusedBorderColor = palette.separator,
